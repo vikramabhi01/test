@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        .container { max-width: 600px; margin: auto; }
+        input { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { padding: 10px; cursor: pointer; background: #28a745; color: white; border: none; }
+        .student-card { border: 1px solid #ddd; padding: 10px; margin: 10px 0; display: flex; justify-content: space-between; }
+        .delete-btn { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Add Student</h2>
+        <input type="text" id="name" placeholder="Name">
+        <input type="number" id="age" placeholder="Age">
+        <input type="text" id="course" placeholder="Course">
+        <button onclick="addStudent()">Add Student</button>
+
+        <hr>
+        <h2>Student List</h2>
+        <div id="studentList"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/students';
+
+        // Fetch and display students
+        async function fetchStudents() {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            const list = document.getElementById('studentList');
+            list.innerHTML = data.map(s => `
+                <div class="student-card">
+                    <div>
+                        <strong>${s.name}</strong> (${s.age}) - ${s.course}
+                    </div>
+                    <button class="delete-btn" onclick="deleteStudent('${s._id}')">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Add a new student
+        async function addStudent() {
+            const student = {
+                name: document.getElementById('name').value,
+                age: parseInt(document.getElementById('age').value),
+                course: document.getElementById('course').value
+            };
+
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            });
+            fetchStudents(); // Refresh list
+        }
+
+        // Delete a student
+        async function deleteStudent(id) {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchStudents(); // Refresh list
+        }
+
+        fetchStudents(); // Initial load
+    </script>
+</body>
+</html>
